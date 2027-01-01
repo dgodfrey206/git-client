@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libboost-system-dev libboost-filesystem-dev libboost-date-time-dev libboost-program-options-dev zlib1g-dev
+      - name: Build
+        run: make
+      - name: Package
+        run: tar -czvf sit-linux-x86_64.tar.gz -C bin sit
+
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: sit-linux-x86_64.tar.gz
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Boost via vcpkg
+        run: vcpkg install boost-system:x64-windows-static boost-filesystem:x64-windows-static boost-date-time:x64-windows-static boost-program-options:x64-windows-static zlib:x64-windows-static
+      - name: Build with MSBuild
+        run: msbuild sit.sln /p:Configuration=Release /p:Platform=x64
+      - name: Package
+        run: Compress-Archive -Path x64\Release\sit.exe -DestinationPath sit-windows-x86_64.zip
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: sit-windows-x86_64.zip
