@@ -12,17 +12,21 @@ jobs:
   build-linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Install dependencies
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Boost and zlib
         run: |
           sudo apt-get update
-          sudo apt-get install -y libboost-system-dev libboost-filesystem-dev libboost-date-time-dev libboost-program-options-dev zlib1g-dev
-      - name: Build
+          sudo apt-get install -y build-essential libboost-system-dev libboost-filesystem-dev libboost-date-time-dev libboost-program-options-dev libboost-iostreams-dev zlib1g-dev
+
+      - name: Build sit
         run: make
-      - name: Package
+
+      - name: Package Linux binary
         run: tar -czvf sit-linux-x86_64.tar.gz -C bin sit
 
-      - name: Upload to Release
+      - name: Upload Linux release asset
         uses: softprops/action-gh-release@v2
         with:
           files: sit-linux-x86_64.tar.gz
@@ -30,14 +34,28 @@ jobs:
   build-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Boost via vcpkg
-        run: vcpkg install boost-system:x64-windows-static boost-filesystem:x64-windows-static boost-date-time:x64-windows-static boost-program-options:x64-windows-static zlib:x64-windows-static
-      - name: Build with MSBuild
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies via vcpkg
+        run: |
+          vcpkg install boost-system:x64-windows boost-filesystem:x64-windows boost-date-time:x64-windows boost-program-options:x64-windows boost-iostreams:x64-windows boost-uuid:x64-windows zlib:x64-windows
+          vcpkg integrate install
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build sit.exe
         run: msbuild sit.sln /p:Configuration=Release /p:Platform=x64
-      - name: Package
-        run: Compress-Archive -Path x64\Release\sit.exe -DestinationPath sit-windows-x86_64.zip
-      - name: Upload to Release
+
+      - name: Package Windows binary and DLLs
+        run: |
+          New-Item -ItemType Directory -Force -Path dist
+          Copy-Item "x64\Release\sit.exe" -Destination "dist\"
+          Copy-Item "x64\Release\*.dll" -Destination "dist\" -ErrorAction SilentlyContinue
+          Compress-Archive -Path dist\* -DestinationPath sit-windows-x86_64.zip
+
+      - name: Upload Windows release asset
         uses: softprops/action-gh-release@v2
         with:
           files: sit-windows-x86_64.zip
