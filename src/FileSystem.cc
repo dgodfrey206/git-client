@@ -287,11 +287,11 @@ boost::filesystem::path GetRelativePath(
 	return resultPath;
 }
 
-std::string FileSHA1(const boost::filesystem::path &path)
+std::string FileSHA1(const boost::filesystem::path& path)
 {
 	boost::uuids::detail::sha1 shaEngine;
 	boost::filesystem::ifstream file(path, std::ios::in | std::ios::binary);
-	unsigned shaValue[5] = {0};
+	boost::uuids::detail::sha1::digest_type shaValue = { 0 };
 	while (file.good()) {
 		file.read(buf, sizeof(buf));
 		shaEngine.process_bytes(buf, file.gcount());
@@ -301,11 +301,12 @@ std::string FileSHA1(const boost::filesystem::path &path)
 	}
 	shaEngine.get_digest(shaValue);
 	std::ostringstream result;
-	for (auto &x : shaValue) {
-		result << std::setw(8) << std::setfill('0') << std::hex << x;
+	for (auto& x : shaValue) {
+		result << std::setw(sizeof(x) * 2) << std::setfill('0') << std::hex << static_cast<unsigned int>(x);
 	}
 	return result.str();
 }
+
 
 }
 }

@@ -11,6 +11,7 @@
 namespace Sit {
 namespace Color {
 
+/*
 #ifdef _WIN32
 const std::string RESET = "";
 const std::string CLS = "";              // Clears screen
@@ -50,7 +51,7 @@ const std::string LIGHTMAGENTA = "\033[01;35m"; // Light magenta / light purple
 const std::string LIGHTCYAN = "\033[01;36m";    // Light cyan
 const std::string WHITE = "\033[01;37m";        // White (bright)
 #endif
-
+*/
 class ColorType {
 #ifdef _WIN32
 	int windows;

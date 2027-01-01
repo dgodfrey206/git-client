@@ -8,16 +8,15 @@ namespace Util {
 std::string SHA1sum(const std::string& content)
 {
 	boost::uuids::detail::sha1 shaEngine;
-	unsigned shaValue[5] = {0};
+	boost::uuids::detail::sha1::digest_type shaValue = { 0 };
 	shaEngine.process_bytes(content.c_str(), content.length());
 	shaEngine.get_digest(shaValue);
 	std::ostringstream result;
-	for (auto &x : shaValue) {
-		result << std::setw(8) << std::setfill('0') << std::hex << x;
+	for (auto& x : shaValue) {
+		result << std::setw(2) << std::setfill('0') << std::hex << static_cast<unsigned int>(x);
 	}
 	return result.str();
 }
-
 
 std::vector<std::string> SplitLine()
 {
