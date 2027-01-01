@@ -8,6 +8,7 @@
 #include <sstream>
 #include <tuple>
 #include <iostream>
+#include <algorithm>
 
 namespace Sit {
 namespace Diff {

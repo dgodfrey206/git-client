@@ -7,7 +7,12 @@
 
 #include <string>
 #include <vector>
+
+#if BOOST_VERSION >= 107100
+#include <boost/uuid/detail/sha1.hpp>
+#else
 #include <boost/uuid/sha1.hpp>
+#endif
 
 namespace Sit {
 namespace Util {

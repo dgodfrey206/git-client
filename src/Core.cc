@@ -83,7 +83,7 @@ std::string addFile(const boost::filesystem::path &file)
 		boost::filesystem::path dstFile(FileSystem::REPO_ROOT / FileSystem::OBJECTS_DIR / sha1Value.substr(0, 2) / sha1Value.substr(2));
 		FileSystem::CompressCopy(file, dstFile);
 		std::cout << file << " added." << std::endl;
-		FileSystem::SafeCopyFile(file, dstFile);
+		//FileSystem::SafeCopyFile(file, dstFile);
 		//std::cout << file << " added." << std::endl;
 		return sha1Value;
 	} catch (const boost::filesystem::filesystem_error &fe) {
@@ -117,7 +117,7 @@ void Add(const boost::filesystem::path &path)
 			//std::cout << file << " is same as it in index." << std::endl;
 			continue;
 		}
-		auto relativePath = FileSystem::GetRelativePath(file);
+		//auto relativePath = FileSystem::GetRelativePath(file);
 		Index::index.Insert(relativePath, addFile(file));
 	}
 
