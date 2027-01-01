@@ -10,6 +10,7 @@
 #include "Util.hpp"
 
 #include <iostream>
+#include <algorithm>
 
 namespace Sit {
 namespace Status {
